@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Kubus</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 16px;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            width: min(100%, 920px);
+            text-align: center;
+            background: white;
+            padding: clamp(14px, 2vw, 22px);
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .app-title {
+            margin: 0;
+            font-size: clamp(26px, 4vw, 36px);
+            font-weight: bold;
+            color: #173d7a;
+            letter-spacing: 0.5px;
+            line-height: 1.15;
+        }
+
+        .credit {
+            margin: 4px 0 14px 0;
+            font-size: clamp(13px, 2vw, 16px);
+            font-weight: bold;
+            color: #777;
+            line-height: 1.2;
+        }
+
+        svg {
+            display: block;
+            width: 100%;
+            height: auto;
+            font-family: "Times New Roman", Times, serif;
+            font-weight: bold;
+            touch-action: none;
+            background: #ffffff;
+        }
+
+        .line-solid {
+            stroke: #294c8b;
+            stroke-width: 3;
+            fill: none;
+        }
+
+        .line-dashed {
+            stroke: #294c8b;
+            stroke-width: 3;
+            stroke-dasharray: 8, 6;
+            fill: none;
+        }
+
+        .line-green {
+            stroke: #00a851;
+            stroke-width: 4;
+            fill: none;
+            cursor: pointer;
+        }
+
+        .text-label {
+            font-size: 31px;
+            fill: #000000;
+            pointer-events: none;
+            text-anchor: middle;
+            dominant-baseline: middle;
+        }
+
+        .text-a {
+            font-size: 36px;
+            fill: #ff0000;
+            font-style: italic;
+            pointer-events: none;
+            text-anchor: middle;
+            dominant-baseline: middle;
+        }
+
+        .snap-point {
+            fill: #cccccc;
+            r: 5;
+            transition: all 0.2s;
+        }
+
+        .snap-point.highlight {
+            fill: #ffaa00;
+            r: 8;
+        }
+
+        .draggable-handle {
+            fill: #00a851;
+            r: 10;
+            cursor: grab;
+            stroke: #ffffff;
+            stroke-width: 2;
+        }
+
+        .draggable-handle:active {
+            cursor: grabbing;
+            r: 12;
+        }
+
+        .tool-panel {
+            fill: #fff5f5;
+            stroke: #cc3333;
+            stroke-width: 2;
+            rx: 12;
+            transition: 0.2s;
+        }
+
+        .tool-panel.delete-ready {
+            fill: #ffe1e1;
+            stroke: #ff0000;
+            stroke-width: 4;
+        }
+
+        .tool-title {
+            font-family: Arial, sans-serif;
+            font-size: 15px;
+            font-weight: bold;
+            fill: #b30000;
+            text-anchor: middle;
+            pointer-events: none;
+        }
+
+        .tool-note {
+            font-family: Arial, sans-serif;
+            font-size: 10.5px;
+            font-weight: normal;
+            fill: #7a0000;
+            text-anchor: middle;
+            pointer-events: none;
+        }
+
+        .red-source-line {
+            stroke: #e60000;
+            stroke-width: 5;
+            stroke-linecap: round;
+            cursor: grab;
+        }
+
+        .red-source-handle {
+            fill: #e60000;
+            stroke: white;
+            stroke-width: 2;
+            cursor: grab;
+        }
+
+        .red-line {
+            stroke: #e60000;
+            stroke-width: 4;
+            stroke-linecap: round;
+            cursor: move;
+        }
+
+        .red-segment.selected .red-line {
+            stroke-width: 6;
+        }
+
+        .red-handle {
+            fill: #e60000;
+            stroke: white;
+            stroke-width: 2;
+            r: 8;
+            cursor: grab;
+        }
+
+        .red-handle:active,
+        .red-line:active,
+        .red-source-line:active,
+        .red-source-handle:active {
+            cursor: grabbing;
+        }
+
+        .hasil {
+            margin-top: 12px;
+            padding: clamp(10px, 2vw, 14px);
+            border-radius: 10px;
+            background: #eefaf3;
+            color: #064d28;
+            font-size: clamp(18px, 3vw, 24px);
+            font-weight: bold;
+            min-height: 44px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            line-height: 1.25;
+            overflow-wrap: anywhere;
+        }
+
+        .keterangan {
+            margin-top: 8px;
+            color: #555;
+            font-size: clamp(15px, 2.5vw, 18px);
+            font-weight: bold;
+            line-height: 1.3;
+            overflow-wrap: anywhere;
+        }
+
+        .jenis {
+            margin-top: 10px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: #f0f5ff;
+            color: #173d7a;
+            font-size: clamp(16px, 2.8vw, 20px);
+            font-weight: bold;
+            line-height: 1.3;
+            overflow-wrap: anywhere;
+        }
+
+        .steps {
+            margin-top: 10px;
+            padding: clamp(10px, 2vw, 14px);
+            border-radius: 10px;
+            background: #fff8e6;
+            color: #4a3300;
+            text-align: left;
+            font-size: clamp(15px, 2.4vw, 18px);
+            line-height: 1.35;
+            overflow-wrap: anywhere;
+        }
+
+        .steps-title {
+            text-align: center;
+            font-size: clamp(17px, 2.8vw, 20px);
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #7a5200;
+        }
+
+        .step {
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .step-number {
+            background: #f0b429;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .formula-line {
+            font-family: "Times New Roman", Times, serif;
+            font-size: clamp(19px, 3vw, 25px);
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 5px;
+            line-height: 1.25;
+            max-width: 100%;
+        }
+
+        p.instruction {
+            color: #555;
+            margin: 14px 0 0 0;
+            font-size: clamp(14px, 2.2vw, 16px);
+            line-height: 1.45;
+            overflow-wrap: anywhere;
+        }
+
+        .math {
+            font-family: "Times New Roman", Times, serif;
+            font-size: clamp(24px, 4vw, 32px);
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            line-height: 1.1;
+            max-width: 100%;
+            flex-wrap: wrap;
+        }
+
+        .var-a {
+            font-style: italic;
+        }
+
+        sup {
+            font-size: 0.7em;
+        }
+
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            vertical-align: middle;
+            font-family: "Times New Roman", Times, serif;
+            line-height: 1;
+            margin: 0 3px;
+        }
+
+        .frac .num {
+            display: block;
+            padding: 0 8px 3px 8px;
+            border-bottom: 2px solid currentColor;
+        }
+
+        .frac .den {
+            display: block;
+            padding-top: 3px;
+            font-size: 0.9em;
+        }
+
+        .sqrt {
+            display: inline-flex;
+            align-items: flex-start;
+            margin-left: 2px;
+        }
+
+        .sqrt-symbol {
+            font-size: 1.15em;
+            line-height: 1;
+            margin-right: -2px;
+            transform: scaleY(1.1);
+            transform-origin: bottom;
+        }
+
+        .sqrt-radicand {
+            display: inline-block;
+            border-top: 2px solid currentColor;
+            padding: 2px 6px 0 5px;
+            line-height: 1;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        @media (max-width: 520px) {
+            body {
+                padding: 8px;
+            }
+
+            .container {
+                border-radius: 10px;
+            }
+
+            .text-label {
+                font-size: 28px;
+            }
+
+            .text-a {
+                font-size: 32px;
+            }
+
+            .tool-title {
+                font-size: 13px;
+            }
+
+            .tool-note {
+                font-size: 9.5px;
+            }
+
+            .step {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1 class="app-title">Simulasi Kubus</h1>
+    <div class="credit">By Mathnology</div>
+
+    <svg id="cubeSvg" width="760" height="540" viewBox="0 0 760 540" xmlns="http://www.w3.org/2000/svg">
+        <g id="static-cube">
+            <line x1="150" y1="400" x2="260" y2="310" class="line-dashed" />
+            <line x1="260" y1="310" x2="510" y2="310" class="line-dashed" />
+            <line x1="260" y1="310" x2="260" y2="60"  class="line-dashed" />
+
+            <line x1="150" y1="400" x2="400" y2="400" class="line-solid" />
+            <line x1="400" y1="400" x2="510" y2="310" class="line-solid" />
+            <line x1="150" y1="150" x2="400" y2="150" class="line-solid" />
+            <line x1="400" y1="150" x2="510" y2="60"  class="line-solid" />
+            <line x1="510" y1="60"  x2="260" y2="60"  class="line-solid" />
+            <line x1="260" y1="60"  x2="150" y2="150" class="line-solid" />
+            <line x1="150" y1="400" x2="150" y2="150" class="line-solid" />
+            <line x1="400" y1="400" x2="400" y2="150" class="line-solid" />
+            <line x1="510" y1="310" x2="510" y2="60"  class="line-solid" />
+
+            <text x="118" y="430" class="text-label">A</text>
+            <text x="410" y="435" class="text-label">B</text>
+            <text x="532" y="318" class="text-label">C</text>
+            <text x="225" y="315" class="text-label">D</text>
+            <text x="112" y="135" class="text-label">E</text>
+            <text x="397" y="128" class="text-label">F</text>
+            <text x="510" y="38"  class="text-label">G</text>
+            <text x="242" y="38"  class="text-label">H</text>
+            <text x="116" y="276" class="text-a">a</text>
+        </g>
+
+        <g id="snap-points-layer"></g>
+        <g id="red-lines-layer"></g>
+
+        <line id="dynamic-line" x1="400" y1="400" x2="510" y2="60" class="line-green" />
+
+        <circle id="handle1" cx="400" cy="400" class="draggable-handle" />
+        <circle id="handle2" cx="510" cy="60" class="draggable-handle" />
+
+        <g id="red-tool">
+            <rect id="red-tool-panel" x="600" y="120" width="145" height="190" class="tool-panel" />
+            <text x="672.5" y="148" class="tool-title">Garis Merah</text>
+            <text x="672.5" y="170" class="tool-note">ambil berkali-kali</text>
+
+            <line
+                id="red-template-line"
+                x1="642"
+                y1="270"
+                x2="704"
+                y2="210"
+                class="red-source-line red-source"
+            />
+
+            <circle cx="642" cy="270" r="9" class="red-source-handle red-source" />
+            <circle cx="704" cy="210" r="9" class="red-source-handle red-source" />
+
+            <text x="672.5" y="292" class="tool-note">lepas di sini untuk hapus</text>
+        </g>
+    </svg>
+
+    <div class="hasil" id="resultBox"></div>
+    <div class="keterangan" id="detailBox"></div>
+    <div class="jenis" id="lineNameBox"></div>
+
+    <div class="steps" id="stepsBox"></div>
+
+    <p class="instruction">
+        💡 Tarik ujung garis hijau untuk menghitung panjang.
+        Ambil garis merah dari kotak merah sebagai garis bantu.
+        Untuk menghapus garis merah, seret garis merah kembali ke kotaknya.
+    </p>
+</div>
+
+<script>
+    const svg = document.getElementById("cubeSvg");
+    const dynamicLine = document.getElementById("dynamic-line");
+    const handle1 = document.getElementById("handle1");
+    const handle2 = document.getElementById("handle2");
+    const snapLayer = document.getElementById("snap-points-layer");
+    const redLinesLayer = document.getElementById("red-lines-layer");
+    const redToolPanel = document.getElementById("red-tool-panel");
+    const resultBox = document.getElementById("resultBox");
+    const detailBox = document.getElementById("detailBox");
+    const lineNameBox = document.getElementById("lineNameBox");
+    const stepsBox = document.getElementById("stepsBox");
+
+    const V = {
+        A: { label: "A", x: 150, y: 400, hx: 0, hy: 0, hz: 0 },
+        B: { label: "B", x: 400, y: 400, hx: 2, hy: 0, hz: 0 },
+        C: { label: "C", x: 510, y: 310, hx: 2, hy: 2, hz: 0 },
+        D: { label: "D", x: 260, y: 310, hx: 0, hy: 2, hz: 0 },
+        E: { label: "E", x: 150, y: 150, hx: 0, hy: 0, hz: 2 },
+        F: { label: "F", x: 400, y: 150, hx: 2, hy: 0, hz: 2 },
+        G: { label: "G", x: 510, y: 60,  hx: 2, hy: 2, hz: 2 },
+        H: { label: "H", x: 260, y: 60,  hx: 0, hy: 2, hz: 2 }
+    };
+
+    function makePoint(label, keys) {
+        let sx = 0, sy = 0;
+        let shx = 0, shy = 0, shz = 0;
+
+        keys.forEach(k => {
+            sx += V[k].x;
+            sy += V[k].y;
+            shx += V[k].hx;
+            shy += V[k].hy;
+            shz += V[k].hz;
+        });
+
+        const n = keys.length;
+
+        return {
+            label: label,
+            x: sx / n,
+            y: sy / n,
+            hx: Math.round(shx / n),
+            hy: Math.round(shy / n),
+            hz: Math.round(shz / n)
+        };
+    }
+
+    const snapPoints = [
+        makePoint("A", ["A"]),
+        makePoint("B", ["B"]),
+        makePoint("C", ["C"]),
+        makePoint("D", ["D"]),
+        makePoint("E", ["E"]),
+        makePoint("F", ["F"]),
+        makePoint("G", ["G"]),
+        makePoint("H", ["H"]),
+
+        makePoint("Tengah AB", ["A", "B"]),
+        makePoint("Tengah BC", ["B", "C"]),
+        makePoint("Tengah CD", ["C", "D"]),
+        makePoint("Tengah AD", ["A", "D"]),
+
+        makePoint("Tengah EF", ["E", "F"]),
+        makePoint("Tengah FG", ["F", "G"]),
+        makePoint("Tengah GH", ["G", "H"]),
+        makePoint("Tengah EH", ["E", "H"]),
+
+        makePoint("Tengah AE", ["A", "E"]),
+        makePoint("Tengah BF", ["B", "F"]),
+        makePoint("Tengah CG", ["C", "G"]),
+        makePoint("Tengah DH", ["D", "H"]),
+
+        makePoint("Pusat ABCD", ["A", "B", "C", "D"]),
+        makePoint("Pusat EFGH", ["E", "F", "G", "H"]),
+        makePoint("Pusat ABFE", ["A", "B", "F", "E"]),
+        makePoint("Pusat DCGH", ["D", "C", "G", "H"]),
+        makePoint("Pusat ADHE", ["A", "D", "H", "E"]),
+        makePoint("Pusat BCGF", ["B", "C", "G", "F"])
+    ];
+
+    const snapCircles = [];
+
+    snapPoints.forEach((pt, index) => {
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", pt.x);
+        circle.setAttribute("cy", pt.y);
+        circle.setAttribute("class", "snap-point");
+        circle.dataset.index = index;
+        snapLayer.appendChild(circle);
+        snapCircles.push(circle);
+    });
+
+    let point1 = snapPoints.find(p => p.label === "B");
+    let point2 = snapPoints.find(p => p.label === "G");
+
+    function setHandleToPoint(handle, point) {
+        handle.setAttribute("cx", point.x);
+        handle.setAttribute("cy", point.y);
+
+        if (handle.id === "handle1") {
+            point1 = point;
+            dynamicLine.setAttribute("x1", point.x);
+            dynamicLine.setAttribute("y1", point.y);
+        } else {
+            point2 = point;
+            dynamicLine.setAttribute("x2", point.x);
+            dynamicLine.setAttribute("y2", point.y);
+        }
+    }
+
+    function largestSquareFactor(n) {
+        for (let i = Math.floor(Math.sqrt(n)); i >= 1; i--) {
+            if (n % (i * i) === 0) return i;
+        }
+
+        return 1;
+    }
+
+    function aHTML() {
+        return `<span class="var-a">a</span>`;
+    }
+
+    function sqrtHTML(content) {
+        return `
+            <span class="sqrt">
+                <span class="sqrt-symbol">√</span>
+                <span class="sqrt-radicand">${content}</span>
+            </span>
+        `;
+    }
+
+    function fracHTML(numeratorHTML, denominatorHTML) {
+        return `
+            <span class="frac">
+                <span class="num">${numeratorHTML}</span>
+                <span class="den">${denominatorHTML}</span>
+            </span>
+        `;
+    }
+
+    function coefficientAHTML(coefficient) {
+        return coefficient === 1 ? aHTML() : `${coefficient}${aHTML()}`;
+    }
+
+    function formatLengthExpressionHTML(n) {
+        if (n === 0) return `0`;
+
+        const outside = largestSquareFactor(n);
+        const inside = n / (outside * outside);
+
+        if (inside === 1) {
+            if (outside % 2 === 0) {
+                return coefficientAHTML(outside / 2);
+            }
+
+            return fracHTML(coefficientAHTML(outside), "2");
+        }
+
+        if (outside % 2 === 0) {
+            const coefficient = outside / 2;
+
+            if (coefficient === 1) {
+                return `${aHTML()}${sqrtHTML(inside)}`;
+            }
+
+            return `${coefficient}${aHTML()}${sqrtHTML(inside)}`;
+        }
+
+        const numeratorHTML = outside === 1
+            ? `${aHTML()}${sqrtHTML(inside)}`
+            : `${outside}${aHTML()}${sqrtHTML(inside)}`;
+
+        return fracHTML(numeratorHTML, "2");
+    }
+
+    function formatLengthHTML(n) {
+        return `<span class="math">${formatLengthExpressionHTML(n)}</span>`;
+    }
+
+    function unitLengthHTML(k) {
+        if (k === 0) return `0`;
+        if (k === 1) return fracHTML(aHTML(), "2");
+        if (k === 2) return aHTML();
+
+        return fracHTML(`${k}${aHTML()}`, "2");
+    }
+
+    function squareUnitHTML(k) {
+        if (k === 0) return `0<sup>2</sup>`;
+
+        return `(${unitLengthHTML(k)})<sup>2</sup>`;
+    }
+
+    function isVertex(p) {
+        return /^[A-H]$/.test(p.label);
+    }
+
+    function isEdgeMidpoint(p) {
+        return p.label.startsWith("Tengah");
+    }
+
+    function isFaceCenter(p) {
+        return p.label.startsWith("Pusat");
+    }
+
+    function countValue(arr, value) {
+        return arr.filter(x => x === value).length;
+    }
+
+    function isOnSameFace(p, q) {
+        const coordsP = [p.hx, p.hy, p.hz];
+        const coordsQ = [q.hx, q.hy, q.hz];
+
+        for (let i = 0; i < 3; i++) {
+            if (coordsP[i] === coordsQ[i] && (coordsP[i] === 0 || coordsP[i] === 2)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    function getLineName(p, q) {
+        const dx = Math.abs(q.hx - p.hx);
+        const dy = Math.abs(q.hy - p.hy);
+        const dz = Math.abs(q.hz - p.hz);
+
+        const diffs = [dx, dy, dz];
+        const count0 = countValue(diffs, 0);
+        const count1 = countValue(diffs, 1);
+        const count2 = countValue(diffs, 2);
+
+        const bothVertex = isVertex(p) && isVertex(q);
+        const bothEdgeMidpoint = isEdgeMidpoint(p) && isEdgeMidpoint(q);
+        const bothFaceCenter = isFaceCenter(p) && isFaceCenter(q);
+
+        if (dx === 0 && dy === 0 && dz === 0) return "Jenis garis: titik yang sama";
+
+        if (bothVertex) {
+            if (count2 === 1 && count0 === 2) return "Jenis garis: rusuk kubus";
+            if (count2 === 2 && count0 === 1) return "Jenis garis: diagonal bidang";
+            if (count2 === 3) return "Jenis garis: diagonal ruang";
+        }
+
+        if (bothFaceCenter) {
+            if (count2 === 1 && count0 === 2) {
+                return "Jenis garis: garis penghubung pusat dua bidang berhadapan";
+            }
+
+            return "Jenis garis: garis penghubung pusat dua bidang";
+        }
+
+        if (bothEdgeMidpoint) {
+            if (isOnSameFace(p, q)) {
+                if (count2 === 1 && count0 === 2) return "Jenis garis: garis tengah bidang";
+
+                if (count1 === 2 && count0 === 1) {
+                    return "Jenis garis: ruas penghubung titik tengah dua rusuk pada satu bidang";
+                }
+
+                return "Jenis garis: garis pada bidang kubus";
+            }
+
+            if (count2 === 2 && count0 === 1) {
+                return "Jenis garis: penghubung titik tengah dua rusuk berhadapan";
+            }
+
+            return "Jenis garis: penghubung titik tengah rusuk";
+        }
+
+        if ((isVertex(p) && isFaceCenter(q)) || (isFaceCenter(p) && isVertex(q))) {
+            return "Jenis garis: garis dari titik sudut ke pusat bidang";
+        }
+
+        if ((isVertex(p) && isEdgeMidpoint(q)) || (isEdgeMidpoint(p) && isVertex(q))) {
+            return "Jenis garis: garis dari titik sudut ke titik tengah rusuk";
+        }
+
+        if ((isEdgeMidpoint(p) && isFaceCenter(q)) || (isFaceCenter(p) && isEdgeMidpoint(q))) {
+            return "Jenis garis: garis dari titik tengah rusuk ke pusat bidang";
+        }
+
+        return "Jenis garis: garis dalam kubus";
+    }
+
+    function updateStepsDisplay(dxAbs, dyAbs, dzAbs, n) {
+        if (n === 0) {
+            stepsBox.innerHTML = `
+                <div class="steps-title">Langkah penyelesaian</div>
+                <div class="step">
+                    <span class="step-number">1</span>
+                    <span>Kedua ujung garis berada pada titik yang sama.</span>
+                </div>
+                <div class="step">
+                    <span class="step-number">2</span>
+                    <span class="formula-line">Panjang = 0</span>
+                </div>
+            `;
+
+            return;
+        }
+
+        stepsBox.innerHTML = `
+            <div class="steps-title">Langkah penyelesaian</div>
+
+            <div class="step">
+                <span class="step-number">1</span>
+                <span>Gunakan rumus jarak dalam ruang:</span>
+                <span class="formula-line">
+                    d = ${sqrtHTML("(Δx)<sup>2</sup> + (Δy)<sup>2</sup> + (Δz)<sup>2</sup>")}
+                </span>
+            </div>
+
+            <div class="step">
+                <span class="step-number">2</span>
+                <span>Komponen jaraknya:</span>
+                <span class="formula-line">
+                    Δx = ${unitLengthHTML(dxAbs)}, 
+                    Δy = ${unitLengthHTML(dyAbs)}, 
+                    Δz = ${unitLengthHTML(dzAbs)}
+                </span>
+            </div>
+
+            <div class="step">
+                <span class="step-number">3</span>
+                <span>Substitusikan ke rumus:</span>
+                <span class="formula-line">
+                    d = ${sqrtHTML(
+                        squareUnitHTML(dxAbs) + " + " +
+                        squareUnitHTML(dyAbs) + " + " +
+                        squareUnitHTML(dzAbs)
+                    )}
+                </span>
+            </div>
+
+            <div class="step">
+                <span class="step-number">4</span>
+                <span>Sederhanakan:</span>
+                <span class="formula-line">
+                    d = ${fracHTML(`${aHTML()}${sqrtHTML(n)}`, "2")}
+                </span>
+            </div>
+
+            <div class="step">
+                <span class="step-number">5</span>
+                <span>Hasil akhir:</span>
+                <span class="formula-line">
+                    d = ${formatLengthExpressionHTML(n)}
+                </span>
+            </div>
+        `;
+    }
+
+    function updateLengthDisplay() {
+        const dx = point2.hx - point1.hx;
+        const dy = point2.hy - point1.hy;
+        const dz = point2.hz - point1.hz;
+
+        const dxAbs = Math.abs(dx);
+        const dyAbs = Math.abs(dy);
+        const dzAbs = Math.abs(dz);
+
+        const n = dx * dx + dy * dy + dz * dz;
+
+        resultBox.innerHTML = `
+            <span>Panjang garis hijau =</span>
+            ${formatLengthHTML(n)}
+        `;
+
+        detailBox.textContent = "Dari " + point1.label + " ke " + point2.label;
+        lineNameBox.textContent = getLineName(point1, point2);
+        updateStepsDisplay(dxAbs, dyAbs, dzAbs, n);
+    }
+
+    function getMousePosition(evt) {
+        const CTM = svg.getScreenCTM();
+
+        if (evt.touches) {
+            evt = evt.touches[0];
+        }
+
+        return {
+            x: (evt.clientX - CTM.e) / CTM.a,
+            y: (evt.clientY - CTM.f) / CTM.d
+        };
+    }
+
+    function distance2D(a, b) {
+        const dx = a.x - b.x;
+        const dy = a.y - b.y;
+
+        return Math.sqrt(dx * dx + dy * dy);
+    }
+
+    function findClosestSnapPoint(x, y, excludedPoint = null) {
+        let closestPoint = snapPoints[0];
+        let closestIndex = 0;
+        let minDistance = Infinity;
+
+        snapPoints.forEach((pt, index) => {
+            if (excludedPoint && pt.label === excludedPoint.label) return;
+
+            const dist = distance2D({ x, y }, pt);
+
+            if (dist < minDistance) {
+                minDistance = dist;
+                closestPoint = pt;
+                closestIndex = index;
+            }
+        });
+
+        return {
+            point: closestPoint,
+            index: closestIndex
+        };
+    }
+
+    function clearHighlights() {
+        snapCircles.forEach(circle => {
+            circle.classList.remove("highlight");
+        });
+    }
+
+    let activeHandle = null;
+    let redCounter = 0;
+    let activeRed = null;
+    let selectedRedGroup = null;
+
+    function selectRedGroup(group) {
+        redLinesLayer.querySelectorAll(".red-segment").forEach(g => {
+            g.classList.remove("selected");
+        });
+
+        selectedRedGroup = group;
+
+        if (selectedRedGroup) {
+            selectedRedGroup.classList.add("selected");
+        }
+    }
+
+    function deleteRedGroup(group) {
+        if (!group) return;
+
+        if (activeRed && activeRed.parts && activeRed.parts.group === group) {
+            activeRed = null;
+        }
+
+        if (selectedRedGroup === group) {
+            selectedRedGroup = null;
+        }
+
+        group.remove();
+        clearHighlights();
+        redToolPanel.classList.remove("delete-ready");
+    }
+
+    function createRedLine(x1, y1, x2, y2) {
+        redCounter++;
+
+        const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        group.setAttribute("class", "red-segment");
+        group.dataset.redId = redCounter;
+
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("class", "red-line");
+        line.setAttribute("x1", x1);
+        line.setAttribute("y1", y1);
+        line.setAttribute("x2", x2);
+        line.setAttribute("y2", y2);
+
+        const h1 = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        h1.setAttribute("class", "red-handle");
+        h1.setAttribute("cx", x1);
+        h1.setAttribute("cy", y1);
+        h1.setAttribute("r", 8);
+        h1.dataset.endpoint = "1";
+
+        const h2 = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        h2.setAttribute("class", "red-handle");
+        h2.setAttribute("cx", x2);
+        h2.setAttribute("cy", y2);
+        h2.setAttribute("r", 8);
+        h2.dataset.endpoint = "2";
+
+        group.appendChild(line);
+        group.appendChild(h1);
+        group.appendChild(h2);
+
+        redLinesLayer.appendChild(group);
+
+        const parts = {
+            group,
+            line,
+            h1,
+            h2
+        };
+
+        selectRedGroup(group);
+
+        return parts;
+    }
+
+    function getRedParts(group) {
+        return {
+            group: group,
+            line: group.querySelector(".red-line"),
+            h1: group.querySelector('.red-handle[data-endpoint="1"]'),
+            h2: group.querySelector('.red-handle[data-endpoint="2"]')
+        };
+    }
+
+    function getRedCoords(parts) {
+        return {
+            x1: parseFloat(parts.line.getAttribute("x1")),
+            y1: parseFloat(parts.line.getAttribute("y1")),
+            x2: parseFloat(parts.line.getAttribute("x2")),
+            y2: parseFloat(parts.line.getAttribute("y2"))
+        };
+    }
+
+    function setRedCoords(parts, x1, y1, x2, y2) {
+        parts.line.setAttribute("x1", x1);
+        parts.line.setAttribute("y1", y1);
+        parts.line.setAttribute("x2", x2);
+        parts.line.setAttribute("y2", y2);
+
+        parts.h1.setAttribute("cx", x1);
+        parts.h1.setAttribute("cy", y1);
+
+        parts.h2.setAttribute("cx", x2);
+        parts.h2.setAttribute("cy", y2);
+    }
+
+    function moveRedLine(parts, dx, dy) {
+        const coords = getRedCoords(parts);
+
+        setRedCoords(
+            parts,
+            coords.x1 + dx,
+            coords.y1 + dy,
+            coords.x2 + dx,
+            coords.y2 + dy
+        );
+    }
+
+    function setRedEndpoint(parts, endpoint, x, y) {
+        const coords = getRedCoords(parts);
+
+        if (endpoint === "1") {
+            setRedCoords(parts, x, y, coords.x2, coords.y2);
+        } else {
+            setRedCoords(parts, coords.x1, coords.y1, x, y);
+        }
+    }
+
+    function pointInsideRedToolBox(x, y) {
+        const boxX = parseFloat(redToolPanel.getAttribute("x"));
+        const boxY = parseFloat(redToolPanel.getAttribute("y"));
+        const boxW = parseFloat(redToolPanel.getAttribute("width"));
+        const boxH = parseFloat(redToolPanel.getAttribute("height"));
+
+        return (
+            x >= boxX &&
+            x <= boxX + boxW &&
+            y >= boxY &&
+            y <= boxY + boxH
+        );
+    }
+
+    function redLineInsideToolBox(parts) {
+        const coords = getRedCoords(parts);
+
+        const midX = (coords.x1 + coords.x2) / 2;
+        const midY = (coords.y1 + coords.y2) / 2;
+
+        return (
+            pointInsideRedToolBox(midX, midY) ||
+            pointInsideRedToolBox(coords.x1, coords.y1) ||
+            pointInsideRedToolBox(coords.x2, coords.y2)
+        );
+    }
+
+    function updateRedToolDeleteState(parts) {
+        if (parts && redLineInsideToolBox(parts)) {
+            redToolPanel.classList.add("delete-ready");
+        } else {
+            redToolPanel.classList.remove("delete-ready");
+        }
+    }
+
+    function highlightNearestForRedLine(parts) {
+        clearHighlights();
+
+        const coords = getRedCoords(parts);
+        const near1 = findClosestSnapPoint(coords.x1, coords.y1);
+        const near2 = findClosestSnapPoint(coords.x2, coords.y2);
+
+        snapCircles[near1.index].classList.add("highlight");
+        snapCircles[near2.index].classList.add("highlight");
+    }
+
+    function snapRedLineToPoints(parts) {
+        const coords = getRedCoords(parts);
+
+        const snap1 = findClosestSnapPoint(coords.x1, coords.y1);
+        let snap2 = findClosestSnapPoint(coords.x2, coords.y2);
+
+        if (snap1.point.label === snap2.point.label) {
+            snap2 = findClosestSnapPoint(coords.x2, coords.y2, snap1.point);
+        }
+
+        setRedCoords(
+            parts,
+            snap1.point.x,
+            snap1.point.y,
+            snap2.point.x,
+            snap2.point.y
+        );
+    }
+
+    function startDrag(evt) {
+        const target = evt.target;
+        const coord = getMousePosition(evt);
+
+        if (target.classList.contains("draggable-handle")) {
+            evt.preventDefault();
+            activeHandle = target;
+            return;
+        }
+
+        if (target.classList.contains("red-source")) {
+            evt.preventDefault();
+
+            const panjangX = 60;
+            const panjangY = -60;
+
+            const parts = createRedLine(
+                coord.x - panjangX / 2,
+                coord.y - panjangY / 2,
+                coord.x + panjangX / 2,
+                coord.y + panjangY / 2
+            );
+
+            activeRed = {
+                mode: "move",
+                parts: parts,
+                lastX: coord.x,
+                lastY: coord.y
+            };
+
+            updateRedToolDeleteState(parts);
+            return;
+        }
+
+        if (target.classList.contains("red-handle")) {
+            evt.preventDefault();
+
+            const group = target.closest(".red-segment");
+            const parts = getRedParts(group);
+
+            selectRedGroup(group);
+
+            activeRed = {
+                mode: "endpoint",
+                endpoint: target.dataset.endpoint,
+                parts: parts
+            };
+
+            updateRedToolDeleteState(parts);
+            return;
+        }
+
+        if (target.classList.contains("red-line")) {
+            evt.preventDefault();
+
+            const group = target.closest(".red-segment");
+            const parts = getRedParts(group);
+
+            selectRedGroup(group);
+
+            activeRed = {
+                mode: "move",
+                parts: parts,
+                lastX: coord.x,
+                lastY: coord.y
+            };
+
+            updateRedToolDeleteState(parts);
+            return;
+        }
+    }
+
+    function drag(evt) {
+        if (activeHandle) {
+            evt.preventDefault();
+
+            const coord = getMousePosition(evt);
+
+            activeHandle.setAttribute("cx", coord.x);
+            activeHandle.setAttribute("cy", coord.y);
+
+            if (activeHandle.id === "handle1") {
+                dynamicLine.setAttribute("x1", coord.x);
+                dynamicLine.setAttribute("y1", coord.y);
+            } else {
+                dynamicLine.setAttribute("x2", coord.x);
+                dynamicLine.setAttribute("y2", coord.y);
+            }
+
+            const closest = findClosestSnapPoint(coord.x, coord.y);
+
+            clearHighlights();
+            snapCircles[closest.index].classList.add("highlight");
+
+            resultBox.innerHTML = `<span>Lepaskan ujung garis pada titik abu-abu</span>`;
+            detailBox.textContent = "Panjang akan dihitung setelah ujung garis dilepaskan";
+            lineNameBox.textContent = "Jenis garis akan muncul setelah dilepaskan";
+            stepsBox.innerHTML = `
+                <div class="steps-title">Langkah penyelesaian</div>
+                <div class="step">
+                    <span>Panjang akan dihitung setelah ujung garis dilepaskan.</span>
+                </div>
+            `;
+
+            return;
+        }
+
+        if (activeRed) {
+            evt.preventDefault();
+
+            const coord = getMousePosition(evt);
+
+            if (activeRed.mode === "move") {
+                const dx = coord.x - activeRed.lastX;
+                const dy = coord.y - activeRed.lastY;
+
+                moveRedLine(activeRed.parts, dx, dy);
+
+                activeRed.lastX = coord.x;
+                activeRed.lastY = coord.y;
+            }
+
+            if (activeRed.mode === "endpoint") {
+                setRedEndpoint(activeRed.parts, activeRed.endpoint, coord.x, coord.y);
+            }
+
+            updateRedToolDeleteState(activeRed.parts);
+
+            if (!redLineInsideToolBox(activeRed.parts)) {
+                highlightNearestForRedLine(activeRed.parts);
+            } else {
+                clearHighlights();
+            }
+        }
+    }
+
+    function endDrag() {
+        if (activeHandle) {
+            const hX = parseFloat(activeHandle.getAttribute("cx"));
+            const hY = parseFloat(activeHandle.getAttribute("cy"));
+
+            const closest = findClosestSnapPoint(hX, hY);
+
+            setHandleToPoint(activeHandle, closest.point);
+
+            clearHighlights();
+            updateLengthDisplay();
+
+            activeHandle = null;
+            return;
+        }
+
+        if (activeRed) {
+            if (redLineInsideToolBox(activeRed.parts)) {
+                const groupToDelete = activeRed.parts.group;
+                activeRed = null;
+                deleteRedGroup(groupToDelete);
+                return;
+            }
+
+            snapRedLineToPoints(activeRed.parts);
+            clearHighlights();
+            redToolPanel.classList.remove("delete-ready");
+            activeRed = null;
+        }
+    }
+
+    setHandleToPoint(handle1, point1);
+    setHandleToPoint(handle2, point2);
+    updateLengthDisplay();
+
+    svg.addEventListener("mousedown", startDrag);
+    svg.addEventListener("mousemove", drag);
+    window.addEventListener("mouseup", endDrag);
+
+    svg.addEventListener("touchstart", startDrag, { passive: false });
+    svg.addEventListener("touchmove", drag, { passive: false });
+    window.addEventListener("touchend", endDrag);
+</script>
+
+</body>
+</html>
