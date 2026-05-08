@@ -191,6 +191,39 @@
             cursor: grabbing;
         }
 
+        .axis-line {
+            stroke-width: 3;
+            stroke-linecap: round;
+            fill: none;
+        }
+
+        .axis-x {
+            stroke: #d35400;
+        }
+
+        .axis-y {
+            stroke: #8e44ad;
+        }
+
+        .axis-z {
+            stroke: #0077b6;
+        }
+
+        .axis-label {
+            font-family: Arial, sans-serif;
+            font-size: 17px;
+            font-weight: bold;
+            pointer-events: none;
+        }
+
+        .axis-title {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            font-weight: bold;
+            fill: #555;
+            pointer-events: none;
+        }
+
         .hasil {
             margin-top: 12px;
             padding: clamp(10px, 2vw, 14px);
@@ -228,6 +261,17 @@
             font-weight: bold;
             line-height: 1.3;
             overflow-wrap: anywhere;
+        }
+
+        .axis-description {
+            margin-top: 8px;
+            padding: 9px 12px;
+            border-radius: 10px;
+            background: #f7f7f7;
+            color: #444;
+            font-size: clamp(14px, 2.3vw, 16px);
+            font-weight: bold;
+            line-height: 1.4;
         }
 
         .steps {
@@ -395,6 +439,20 @@
     <div class="credit">By Mathnology</div>
 
     <svg id="cubeSvg" width="760" height="540" viewBox="0 0 760 540" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <marker id="arrow-x" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+                <path d="M0,0 L0,6 L9,3 z" fill="#d35400"></path>
+            </marker>
+
+            <marker id="arrow-y" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+                <path d="M0,0 L0,6 L9,3 z" fill="#8e44ad"></path>
+            </marker>
+
+            <marker id="arrow-z" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+                <path d="M0,0 L0,6 L9,3 z" fill="#0077b6"></path>
+            </marker>
+        </defs>
+
         <g id="static-cube">
             <line x1="150" y1="400" x2="260" y2="310" class="line-dashed" />
             <line x1="260" y1="310" x2="510" y2="310" class="line-dashed" />
@@ -419,6 +477,18 @@
             <text x="510" y="38"  class="text-label">G</text>
             <text x="242" y="38"  class="text-label">H</text>
             <text x="116" y="276" class="text-a">a</text>
+        </g>
+
+        <g id="axis-guide">
+            <text x="34" y="392" class="axis-title">Arah sumbu</text>
+
+            <line x1="58" y1="505" x2="145" y2="505" class="axis-line axis-x" marker-end="url(#arrow-x)" />
+            <line x1="58" y1="505" x2="118" y2="455" class="axis-line axis-y" marker-end="url(#arrow-y)" />
+            <line x1="58" y1="505" x2="58" y2="420" class="axis-line axis-z" marker-end="url(#arrow-z)" />
+
+            <text x="157" y="511" class="axis-label" fill="#d35400">x</text>
+            <text x="126" y="450" class="axis-label" fill="#8e44ad">y</text>
+            <text x="50" y="413" class="axis-label" fill="#0077b6">z</text>
         </g>
 
         <g id="snap-points-layer"></g>
@@ -453,6 +523,10 @@
     <div class="hasil" id="resultBox"></div>
     <div class="keterangan" id="detailBox"></div>
     <div class="jenis" id="lineNameBox"></div>
+
+    <div class="axis-description">
+        Keterangan arah: x = kanan, y = belakang/miring, z = atas.
+    </div>
 
     <div class="steps" id="stepsBox"></div>
 
